@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense Tracker</title>
+  <!-- Relative path ensures compatibility with GitHub Pages -->
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Toast notification container for success & error feedback -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Mobile top bar -->
+  <header class="mobile-header">
+    <button id="menu-toggle" class="icon-btn" aria-label="Toggle Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <span class="mobile-brand">FinTrack</span>
+    <button id="mobile-theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+      <span class="theme-icon">🌙</span>
+    </button>
+  </header>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>FinTrack</h1>
+          <p class="subtitle">Expense Tracker</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-link active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Dashboard
+        </a>
+        <a href="#add-transaction" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+          Add Transaction
+        </a>
+        <a href="#reports" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          Reports & Charts
+        </a>
+        <a href="#history" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          Transaction History
+        </a>
+      </nav>
+
+      <div class="sidebar-controls">
+        <div class="control-group">
+          <label for="currency-select">Display Currency</label>
+          <select id="currency-select" class="input-field">
+            <option value="NGN">₦ Nigerian Naira (NGN)</option>
+            <option value="USD">$ US Dollar (USD)</option>
+            <option value="GBP">£ British Pound (GBP)</option>
+            <option value="EUR">€ Euro (EUR)</option>
+          </select>
+        </div>
+
+        <button id="theme-toggle" class="btn btn-outline full-width">
+          <span class="theme-icon">🌙</span>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+
+        <button id="export-csv-btn" class="btn btn-secondary full-width">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Export CSV
+        </button>
+
+        <button id="clear-all-btn" class="btn btn-danger-outline full-width">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          </svg>
+          Clear All Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Dashboard Summary Section -->
+      <section id="dashboard" class="section">
+        <div class="section-header">
+          <div>
+            <h2>Financial Dashboard</h2>
+            <p class="muted">Track your income, expenses, and available balance in real time.</p>
+          </div>
+          <div class="header-badge" id="current-month-badge">Monthly Summary</div>
+        </div>
+
+        <div class="summary-grid">
+          <article class="card summary-card balance-card">
+            <div class="card-top">
+              <span class="card-label">Available Balance</span>
+              <span class="card-icon icon-balance">💳</span>
+            </div>
+            <h3 id="total-balance" class="card-value">$0.00</h3>
+            <p id="spent-percentage" class="card-meta">0% of income spent</p>
+          </article>
+
+          <article class="card summary-card income-card">
+            <div class="card-top">
+              <span class="card-label">Total Income</span>
+              <span class="card-icon icon-income">↗</span>
+            </div>
+            <h3 id="total-income" class="card-value text-income">$0.00</h3>
+            <p id="income-count" class="card-meta">0 income records</p>
+          </article>
+
+          <article class="card summary-card expense-card">
+            <div class="card-top">
+              <span class="card-label">Total Expenses</span>
+              <span class="card-icon icon-expense">↘</span>
+            </div>
+            <h3 id="total-expenses" class="card-value text-expense">$0.00</h3>
+            <p id="expense-count" class="card-meta">0 expense records</p>
+          </article>
+
+          <article class="card summary-card tx-count-card">
+            <div class="card-top">
+              <span class="card-label">Total Transactions</span>
+              <span class="card-icon icon-tx">📊</span>
+            </div>
+            <h3 id="total-transactions" class="card-value">0</h3>
+            <p id="monthly-spending-summary" class="card-meta">This month: $0.00 spent</p>
+          </article>
+        </div>
+
+        <!-- Spending progress bar -->
+        <div class="card progress-card">
+          <div class="progress-header">
+            <span>Income Spent Ratio</span>
+            <strong id="ratio-label">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="spending-progress-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add / Edit Transaction Form Section -->
+      <section id="add-transaction" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="form-title">Add New Transaction</h2>
+            <p class="muted">Enter transaction details below. All required fields are marked with *.</p>
+          </div>
+
+          <form id="transaction-form" novalidate>
+            <!-- Hidden input stores the ID when editing an existing transaction -->
+            <input type="hidden" id="edit-id" value="" />
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="tx-title">Transaction Title *</label>
+                <input
+                  type="text"
+                  id="tx-title"
+                  class="input-field"
+                  placeholder="e.g., Monthly Salary, Grocery Shopping"
+                  required
+                />
+                <small class="error-text" id="err-title"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-type">Transaction Type *</label>
+                <select id="tx-type" class="input-field" required>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+                <small class="error-text" id="err-type"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-amount">Amount *</label>
+                <input
+                  type="number"
+                  id="tx-amount"
+                  class="input-field"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0.01"
+                  required
+                />
+                <small class="error-text" id="err-amount"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-category">Category *</label>
+                <select id="tx-category" class="input-field" required>
+                  <!-- Populated dynamically based on transaction type -->
+                </select>
+                <small class="error-text" id="err-category"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-date">Transaction Date *</label>
+                <input type="date" id="tx-date" class="input-field" required />
+                <small class="error-text" id="err-date"></small>
+              </div>
+
+              <div class="form-group form-full">
+                <label for="tx-description">Description (Optional)</label>
+                <textarea
+                  id="tx-description"
+                  class="input-field"
+                  rows="2"
+                  placeholder="Add any extra notes about this transaction..."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                Add Transaction
+              </button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-outline hidden">
+                Cancel Edit
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Visual Charts Section -->
+      <section id="reports" class="section">
+        <div class="section-header">
+          <div>
+            <h2>Charts & Financial Reports</h2>
+            <p class="muted">Visual breakdown powered by pure HTML Canvas and CSS (no external APIs).</p>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <h3>Income vs Expenses</h3>
+            <div class="canvas-wrapper">
+              <canvas id="incomeExpenseChart" width="400" height="240"></canvas>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot dot-income"></i> Income</span>
+              <span><i class="dot dot-expense"></i> Expenses</span>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <h3>Expenses by Category</h3>
+            <div class="donut-container">
+              <canvas id="categoryChart" width="240" height="240"></canvas>
+              <div id="category-legend" class="category-legend"></div>
+            </div>
+          </div>
+
+          <div class="card chart-card chart-full">
+            <h3>Monthly Spending Breakdown</h3>
+            <div id="monthly-chart" class="monthly-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transaction History Section -->
+      <section id="history" class="section">
+        <div class="card">
+          <div class="card-header row-header">
+            <div>
+              <h2>Transaction History</h2>
+              <p class="muted">Search, filter, sort, edit, or delete your saved records.</p>
+            </div>
+            <button id="reset-filters-btn" class="btn btn-outline btn-sm">
+              Reset Filters
+            </button>
+          </div>
+
+          <!-- Search & Filter Toolbar -->
+          <div class="filters-grid">
+            <input
+              type="search"
+              id="search-input"
+              class="input-field"
+              placeholder="Search by title..."
+            />
+
+            <select id="filter-type" class="input-field">
+              <option value="all">All Types</option>
+              <option value="income">Income Only</option>
+              <option value="expense">Expense Only</option>
+            </select>
+
+            <select id="filter-category" class="input-field">
+              <option value="all">All Categories</option>
+            </select>
+
+            <input type="date" id="filter-date" class="input-field" aria-label="Filter by date" />
+
+            <select id="sort-by" class="input-field">
+              <option value="date-desc">Date: Newest First</option>
+              <option value="date-asc">Date: Oldest First</option>
+              <option value="amount-desc">Amount: Highest First</option>
+              <option value="amount-asc">Amount: Lowest First</option>
+            </select>
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="table-responsive">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transaction-tbody">
+                <!-- Rows dynamically rendered by script.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">📭</div>
+            <h3>No transactions found</h3>
+            <p class="muted">Add a new transaction above or adjust your search filters.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box card">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message" class="muted">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-outline">Cancel</button>
+        <button id="modal-confirm" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
